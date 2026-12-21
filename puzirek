@@ -1,1 +1,188 @@
-/
+import random
+import time
+
+# создаем копию списка, сравниваем соседние элементы, потом меняем их местами и подсчитываем сравнения и обмены
+
+def bubble_sort(a):
+    arr = a.copy()
+    cmp_count = 0
+    swap_count = 0
+    n = len(arr)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            cmp_count += 1
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swap_count += 1
+    return arr, cmp_count, swap_count
+
+
+# здесь добавляем проверку наличия обменов. Если за проход обменов не было, список уже отсортирован и уже проходы не нужны
+
+def bubble_sort_flag(a):
+    arr = a.copy()
+    cmp_count = 0
+    swap_count = 0
+    n = len(arr)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            cmp_count += 1
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swap_count += 1
+                swapped = True
+        if not swapped:
+            break
+    return arr, cmp_count, swap_count
+
+
+# надо запомнить позицию последнего обмена и след заход выполняется только до этой позиции, тк оставшаяся часть списка уже упорядочена
+
+def bubble_sort_last_swap(a):
+    arr = a.copy()
+    cmp_count = 0
+    swap_count = 0
+    end = len(arr) - 1
+    while end > 0:
+        last_swap = 0
+        for j in range(end):
+            cmp_count += 1
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swap_count += 1
+                last_swap = j
+        end = last_swap
+    return arr, cmp_count, swap_count
+
+
+# считаем количество повторений каждого числа и формируем новый отсортированный список, используя для набора E с числами от 0 до 49
+
+def counting_sort(a):
+    if len(a) == 0:
+        return []
+    counts = [0] * 50
+    for number in a:
+        counts[number] += 1
+    result = []
+    for number in range(50):
+        for i in range(counts[number]):
+            result.append(number)
+    return result
+
+# берем 5 наборов: случайный, отсортированный, обратный, почти отсортированный и с повторяющимися числами
+
+def main():
+    random.seed(42)
+    BASE = [random.randint(0, 9999) for _ in range(5000)]
+    DATA = {
+        "A_random": BASE,
+        "B_sorted": sorted(BASE),
+        "C_reverse": sorted(BASE, reverse=True),
+        "D_nearly": None,
+        "E_dups": [random.randint(0, 49) for _ in range(5000)]
+    }
+
+
+    # сначала сортируем исходный список, затем выполняем 50 случайных обменов соседних элементов
+
+    D = sorted(BASE)
+    for _ in range(50):
+        i = random.randint(0, len(D) - 2)
+        D[i], D[i + 1] = D[i + 1], D[i]
+    DATA["D_nearly"] = D
+
+
+    # запускаем обычную пузырьковую сортировку, далее выводим количество сравнений, обменов и время работы
+
+    print("ПУЗЫРЬКОВАЯ СОРТИРОВКА")
+    print()
+    print("базовая сортировка")
+    print("-" * 75)
+    print(f"{'Набор':<12} {'Сравнения':<15} {'Обмены':<15} {'Время, сек':<15} {'Проверка'}")
+    for name in DATA:
+        start = time.perf_counter()
+        result, cmp_count, swap_count = bubble_sort(DATA[name])
+        elapsed = time.perf_counter() - start
+        correct = result == sorted(DATA[name])
+        print(f"{name:<12} {cmp_count:<15} {swap_count:<15} {elapsed:<15.6f} {correct}")
+
+
+    # рассчитываем максимальное количество сравнений по формуле n * (n - 1) / 2 для 5000 элементов
+
+    n = 5000
+    expected = n * (n - 1) // 2
+    print()
+    print("Теоретическое количество сравнений:")
+    print(f"{n} * ({n} - 1) / 2 = {expected}")
+
+    
+    # запускаем обычную сортировку, сортировку с ранним выходом и сортировку с границей последнего обмена и сравниваем
+
+    print()
+    print("сравнение модификаций")
+    print("-" * 95)
+    print(f"{'Набор':<12} {'Алгоритм':<18} {'Сравнения':<15} {'Обмены':<15} {'Время, сек'}")
+    for name in DATA:
+        for algorithm_name, algorithm in [
+            ("Обычный", bubble_sort),
+            ("Ранний выход", bubble_sort_flag),
+            ("Последний обмен", bubble_sort_last_swap)
+        ]:
+            start = time.perf_counter()
+            result, cmp_count, swap_count = algorithm(DATA[name])
+            elapsed = time.perf_counter() - start
+            print(f"{name:<12} {algorithm_name:<18} {cmp_count:<15} {swap_count:<15} {elapsed:.6f}")
+            if result != sorted(DATA[name]):
+                print("Ошибка сортировки!")
+
+    # сортируем набор E отдельным алгоритмом и измеряем время его выполнения
+
+    print()
+    print("Дополнительно: сортировка подсчётом для набора E")
+    start = time.perf_counter()
+    result = counting_sort(DATA["E_dups"])
+    elapsed = time.perf_counter() - start
+    print("Проверка:", result == sorted(DATA["E_dups"]))
+    print(f"Время: {elapsed:.6f} сек")
+
+# если файл запущен самостоятельно, вызывается главная функция
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+import - подключение готовых модулей Python
+random - модуль для генерации случайных чисел
+time - модуль для измерения времени выполнения программы
+def - создание функции
+return - возвращение результата функции
+if - проверка условия
+for - цикл с заданным количеством повторений
+while - цикл, который работает, пока условие истинно
+in - перебор элементов или проверка принадлежности
+range() - создание последовательности чисел для цикла
+len() - определение количества элементов
+copy() - создание копии списка
+append() - добавление элемента в конец списка
+randint() - генерация случайного целого числа
+seed() - установка начального значения генератора случайных чисел
+sorted() - сортировка списка
+reverse=True - сортировка в обратном порядке
+perf_counter() - получение точного времени для измерения работы программы
+print() - вывод информации на экран
+round() - округление числа
+items() - получение пар ключей и значений словаря
+lambda - создание короткой функции
+range() - формирование последовательности чисел
+start - переменная, в которой сохраняется время начала измерения
+elapsed - время выполнения программы
+a.copy() - копирование исходного списка
+if __name__ == "__main__" - проверка, что файл запущен самостоятельно
+main() - запуск главной функции программы
+
+
+
+
