@@ -1,1 +1,225 @@
-/
+# создаем двухмерный список
+
+hall = []
+for row in range(8):
+    hall.append([0] * 12)
+prices = [250, 250, 350, 400, 400, 350, 300, 300]
+
+
+# выводим схему кинозала
+
+print("СХЕМА КИНОЗАЛА")
+print("   ", end="")
+for place in range(12):
+    print(f"{place + 1:>3}", end="")
+print()
+for row in range(8):
+    print(f"{row + 1:>2} ", end="")
+    for place in range(12):
+        if hall[row][place] == 0:
+            print(f"{'.':>3}", end="")
+        else:
+            print(f"{'X':>3}", end="")
+    print()
+
+
+
+# делаем статистику по рядам
+
+print("\nСТАТИСТИКА ПО РЯДАМ")
+total_revenue = 0
+total_free = 0
+total_occupied = 0
+for row in range(8):
+    free = 0
+    occupied = 0
+    for place in range(12):
+        if hall[row][place] == 0:
+            free += 1
+        else:
+            occupied += 1
+    revenue = occupied * prices[row]
+    total_free += free
+    total_occupied += occupied
+    total_revenue += revenue
+    print("Ряд", row + 1)
+    print("Свободных мест:", free)
+    print("Занятых мест:", occupied)
+    print("Выручка:", revenue)
+print("Всего свободных мест:", total_free)
+print("Всего занятых мест:", total_occupied)
+print("Общая выручка:", total_revenue)
+percent = total_occupied / (8 * 12) * 100
+print("Заполненность зала:", round(percent, 2), "%")
+
+
+
+# делаем занятость каждого столбца
+
+print("\nЗАНЯТОСТЬ СТОЛБЦОВ")
+popular_column = 0
+popular_count = 0
+for place in range(12):
+    occupied = 0
+    for row in range(8):
+        if hall[row][place] == 1:
+            occupied += 1
+    print("Место", place + 1, "- занято:", occupied)
+    if occupied > popular_count:
+        popular_count = occupied
+        popular_column = place
+print("Самый популярный столбец:", popular_column + 1)
+print("Количество занятых мест:", popular_count)
+print("Столбцы с таким же максимальным значением:")
+for place in range(12):
+    occupied = 0
+    for row in range(8):
+        if hall[row][place] == 1:
+            occupied += 1
+    if occupied == popular_count:
+        print(place + 1)
+
+
+# делаем обработку заказов
+
+print("\nОБРАБОТКА ЗАКАЗОВ")
+orders = [[3, 7], [1, 1], [8, 5], [10, 2], [4, 0]]
+for order in orders:
+    row = order[0] - 1
+    place = order[1] - 1
+    if row < 0 or row >= 8 or place < 0 or place >= 12:
+        print("Некорректный номер ряда или места:", order)
+    elif hall[row][place] == 0:
+        hall[row][place] = 1
+        print("Место забронировано:", order)
+    else:
+        print("Место уже занято:", order)
+
+
+# ищем серии из 4 свободных мест подряд
+
+print("\nСЕРИИ ИЗ 4 СВОБОДНЫХ МЕСТ")
+for row in range(8):
+    found = False
+    for place in range(12 - 4 + 1):
+        if (hall[row][place] == 0 and
+            hall[row][place + 1] == 0 and
+            hall[row][place + 2] == 0 and
+            hall[row][place + 3] == 0):
+            print("Ряд:", row + 1)
+            print("Первое место в серии:", place + 1)
+            found = True
+            break
+    if found == False:
+        print("В ряду", row + 1, "серий нет")
+
+
+# ищес одинокие свободные места
+
+print("\nОДИНОКИЕ СВОБОДНЫЕ МЕСТА")
+lost_revenue = 0
+for row in range(8):
+    for place in range(12):
+        if hall[row][place] == 0:
+            if place == 0:
+                if hall[row][place + 1] == 1:
+                    print("Ряд:", row + 1, "Место:", place + 1)
+                    lost_revenue += prices[row]
+            elif place == 11:
+                if hall[row][place - 1] == 1:
+                    print("Ряд:", row + 1, "Место:", place + 1)
+                    lost_revenue += prices[row]
+            else:
+                if (hall[row][place - 1] == 1 and
+                    hall[row][place + 1] == 1):
+                    print("Ряд:", row + 1, "Место:", place + 1)
+                    lost_revenue += prices[row]
+print("Потенциально потерянная выручка:", lost_revenue)
+
+
+# создаем два новых зала
+
+print("\nСОЗДАНИЕ ДВУХ ЗАЛОВ")
+
+# 1: вложенные циклы
+
+hall_1 = []
+for row in range(5):
+    new_row = []
+    for place in range(6):
+        new_row.append(0)
+    hall_1.append(new_row)
+hall_1[1][2] = 1
+print("Первый зал:")
+for row in range(5):
+    print(hall_1[row])
+
+
+# 2: умножение списка
+
+hall_2 = [[0] * 6] * 5
+hall_2[1][2] = 1
+print("Второй зал:")
+for row in range(5):
+    print(hall_2[row])
+
+
+# еще раз выводим основной зал
+
+print("\nИТОГОВАЯ СХЕМА КИНОЗАЛА")
+print("   ", end="")
+for place in range(12):
+    print(f"{place + 1:>3}", end="")
+print()
+for row in range(8):
+    print(f"{row + 1:>2} ", end="")
+    for place in range(12):
+        if hall[row][place] == 0:
+            print(f"{'.':>3}", end="")
+        else:
+            print(f"{'X':>3}", end="")
+    print()
+
+
+# доп задание
+
+print("\nСВОБОДНОЕ МЕСТО БЛИЖЕ ВСЕГО К ЦЕНТРУ")
+best_row = -1
+best_place = -1
+best_distance = 1000
+for row in range(8):
+    for place in range(12):
+        if hall[row][place] == 0:
+            distance = abs(row - 3.5) + abs(place - 5.5)
+            if distance < best_distance:
+                best_distance = distance
+                best_row = row
+                best_place = place
+if best_row != -1:
+    hall[best_row][best_place] = 1
+    print("Забронировано место:")
+    print("Ряд:", best_row + 1)
+    print("Место:", best_place + 1)
+else:
+    print("Свободных мест нет")
+
+
+
+
+[[0] * 6] * 5 - создает список из 5 строк, в каждой по 6 нулей
+[1][2] - обращение к элементу списка по индексам: первый индекс номер строки, второй номер места
+print() - выводит информацию на экран
+for - цикл, который повторяет действия несколько раз
+in - указывает, по каким значениям проходит цикл
+range() - создает последовательность чисел для цикла
+print(..., end="") - выводит текст без перехода на новую строку
+print() без аргументов - переходит на новую строку
+f"..." - позволяет вставлять значения переменных в текст
+:>3 - выравнивает значение по правому краю в поле шириной 3 символа
+if - проверяет условие
+else - выполняет действия, если условие не выполнилось
+abs() - возвращает абсолютное значение числа, то есть число без отрицательного знака
+-1 - начальное значение, которое используется здесь как признак, что подходящее свободное место пока не найдено
+000 - начальное большое значение расстояния, чтобы первое найденное свободное место оказалось ближе
+\n - создает переход на новую строку внутри текста
+
